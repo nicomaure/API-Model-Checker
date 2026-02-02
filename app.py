@@ -428,14 +428,6 @@ def check_models():
     try:
         models = provider["function"](api_key)
 
-        # Guardar la key en sesión (opcional, para futuras consultas)
-        if "api_keys" not in session:
-            session["api_keys"] = {}
-        session["api_keys"][provider_id] = (
-            api_key[:8] + "..." + api_key[-4:]
-        )  # Guardar versión ofuscada
-        session.modified = True
-
         return jsonify(
             {
                 "success": True,
