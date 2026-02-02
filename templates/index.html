@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Model Checker - Descubre tus modelos de IA</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                        <path d="M2 17l10 5 10-5"/>
+                        <path d="M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>API Model Checker</h1>
+                    <p>Descubre los modelos disponibles en tus APIs de IA</p>
+                </div>
+            </div>
+            <!-- Theme Toggle -->
+            <button class="theme-toggle" id="themeToggle" title="Cambiar tema">
+                <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="5"/>
+                    <line x1="12" y1="1" x2="12" y2="3"/>
+                    <line x1="12" y1="21" x2="12" y2="23"/>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                    <line x1="1" y1="12" x2="3" y2="12"/>
+                    <line x1="21" y1="12" x2="23" y2="12"/>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                </svg>
+                <svg class="moon-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+            </button>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Selector de Proveedor -->
+            <section class="provider-section">
+                <h2 class="section-title">
+                    <span class="title-icon">1</span>
+                    Selecciona un proveedor
+                </h2>
+                <div class="provider-grid">
+                    {% for key, provider in providers.items() %}
+                    <button class="provider-card" data-provider="{{ key }}" data-name="{{ provider.name }}">
+                        <div class="provider-icon {{ key }}">
+                            <span>{{ provider.name[0] }}</span>
+                        </div>
+                        <span class="provider-name">{{ provider.name }}</span>
+                        <div class="provider-glow"></div>
+                    </button>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- Input de API Key -->
+            <section class="apikey-section hidden" id="apikeySection">
+                <h2 class="section-title">
+                    <span class="title-icon">2</span>
+                    Ingresa tu API Key de <span id="selectedProviderName">-</span>
+                </h2>
+                <div class="apikey-input-container">
+                    <div class="input-wrapper">
+                        <input 
+                            type="password" 
+                            id="apiKeyInput" 
+                            placeholder="sk-xxxxx... o tu API key"
+                            autocomplete="off"
+                            spellcheck="false"
+                        >
+                        <button class="toggle-visibility" id="toggleVisibility" title="Mostrar/Ocultar">
+                            <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                            <svg class="eye-off-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                                <line x1="1" y1="1" x2="23" y2="23"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <button class="btn-primary" id="checkModelsBtn">
+                        <span class="btn-text">Consultar Modelos</span>
+                        <span class="btn-loader hidden">
+                            <svg class="spinner" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="31.4 31.4" stroke-linecap="round"/>
+                            </svg>
+                        </span>
+                    </button>
+                </div>
+                <p class="security-note">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    Tu API Key se procesa de forma segura y no se almacena permanentemente
+                </p>
+            </section>
+
+            <!-- Resultados -->
+            <section class="results-section hidden" id="resultsSection">
+                <div class="results-header">
+                    <h2 class="section-title">
+                        <span class="title-icon">3</span>
+                        Modelos disponibles
+                    </h2>
+                    <div class="results-meta">
+                        <span class="model-count" id="modelCount">0 modelos</span>
+                        <div class="export-buttons">
+                            <button class="btn-export" id="exportJson" title="Exportar como JSON">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                    <line x1="12" y1="18" x2="12" y2="12"/>
+                                    <line x1="9" y1="15" x2="12" y2="12"/>
+                                    <line x1="15" y1="15" x2="12" y2="12"/>
+                                </svg>
+                                JSON
+                            </button>
+                            <button class="btn-export" id="exportCsv" title="Exportar como CSV">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                    <line x1="12" y1="18" x2="12" y2="12"/>
+                                    <line x1="9" y1="15" x2="12" y2="12"/>
+                                    <line x1="15" y1="15" x2="12" y2="12"/>
+                                </svg>
+                                CSV
+                            </button>
+                        </div>
+                        <a href="#" class="provider-link" id="providerLink" target="_blank">
+                            Ir a la consola
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                                <polyline points="15 3 21 3 21 9"/>
+                                <line x1="10" y1="14" x2="21" y2="3"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Filtro de búsqueda -->
+                <div class="search-filter">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input type="text" id="searchModels" placeholder="Filtrar modelos...">
+                </div>
+
+                <!-- Lista de modelos -->
+                <div class="models-grid" id="modelsGrid">
+                    <!-- Los modelos se cargan dinámicamente -->
+                </div>
+
+                <!-- Error message -->
+                <div class="error-message hidden" id="errorMessage">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <p id="errorText">Error</p>
+                </div>
+            </section>
+
+            <!-- Historial de consultas -->
+            <section class="history-section hidden" id="historySection">
+                <div class="history-header">
+                    <h2 class="section-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                        Historial de consultas
+                    </h2>
+                    <button class="btn-clear-history" id="clearHistory" title="Limpiar historial">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"/>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                        </svg>
+                        Limpiar
+                    </button>
+                </div>
+                <div class="history-list" id="historyList">
+                    <!-- El historial se carga dinámicamente -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>
+                Desarrollada por 
+                <a href="https://nicomaure.com.ar" target="_blank" rel="noopener noreferrer">
+                    NicoMaure
+                </a>
+                © 2025
+            </p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast hidden" id="toast">
+        <span id="toastMessage"></span>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
